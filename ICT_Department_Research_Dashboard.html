@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ICT Department Research Dashboard — PDEU</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: #1e2d47;
+    --accent: #3b82f6;
+    --accent2: #06b6d4;
+    --accent3: #8b5cf6;
+    --gold: #f59e0b;
+    --green: #10b981;
+    --red: #ef4444;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --card-glow: 0 0 30px rgba(59,130,246,0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Sora', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: linear-gradient(135deg, #0d1526 0%, #0a1020 50%, #080d1a 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(20px);
+  }
+
+  .header-inner {
+    max-width: 1600px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 68px;
+  }
+
+  .logo-group {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .logo-icon {
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, var(--accent), var(--accent3));
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: white;
+    letter-spacing: -1px;
+  }
+
+  .logo-text { line-height: 1.2; }
+  .logo-text .dept { font-size: 0.95rem; font-weight: 700; color: var(--text); }
+  .logo-text .univ { font-size: 0.72rem; font-weight: 400; color: var(--muted); }
+
+  .header-nav {
+    display: flex;
+    gap: 4px;
+  }
+
+  .nav-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: 'Sora', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 500;
+    padding: 6px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.02em;
+  }
+
+  .nav-btn:hover, .nav-btn.active {
+    background: rgba(59,130,246,0.15);
+    color: var(--accent);
+  }
+
+  .header-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    background: rgba(59,130,246,0.15);
+    color: var(--accent2);
+    border: 1px solid rgba(6,182,212,0.3);
+    padding: 4px 12px;
+    border-radius: 20px;
+    letter-spacing: 0.05em;
+  }
+
+  /* ── LAYOUT ── */
+  .main {
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 2rem;
+  }
+
+  /* ── SECTION LABELS ── */
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 1.25rem;
+    margin-top: 2.5rem;
+  }
+
+  .section-header:first-child { margin-top: 0; }
+
+  .section-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
+  }
+
+  .section-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+  }
+
+  /* ── KPI CARDS ── */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 1rem;
+    margin-bottom: 0;
+  }
+
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.4rem 1.5rem;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--card-glow);
+    transition: transform 0.2s, border-color 0.2s;
+    cursor: default;
+  }
+
+  .kpi-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(59,130,246,0.4);
+  }
+
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--kpi-color, var(--accent));
+  }
+
+  .kpi-icon {
+    font-size: 1.6rem;
+    margin-bottom: 0.75rem;
+    display: block;
+  }
+
+  .kpi-value {
+    font-size: 2.4rem;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1;
+    font-feature-settings: "tnum";
+    letter-spacing: -1px;
+  }
+
+  .kpi-label {
+    font-size: 0.75rem;
+    color: var(--muted);
+    font-weight: 500;
+    margin-top: 0.4rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .kpi-sub {
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-top: 0.35rem;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .kpi-accent { color: var(--kpi-color, var(--accent)); font-weight: 600; }
+
+  /* ── CHART GRID ── */
+  .chart-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+  }
+
+  .chart-grid-3 {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 1.25rem;
+  }
+
+  .chart-grid-alt {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    gap: 1.25rem;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.5rem;
+    box-shadow: var(--card-glow);
+  }
+
+  .card-title {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 0.35rem;
+    letter-spacing: 0.01em;
+  }
+
+  .card-sub {
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-bottom: 1.25rem;
+    font-weight: 400;
+  }
+
+  .chart-wrap {
+    position: relative;
+    width: 100%;
+  }
+
+  /* ── FILTERS ── */
+  .filters-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.1rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--card-glow);
+  }
+
+  .filter-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .filter-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+
+  .filter-select, .filter-input {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'Sora', sans-serif;
+    font-size: 0.8rem;
+    padding: 6px 12px;
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .filter-select:hover, .filter-select:focus,
+  .filter-input:hover, .filter-input:focus {
+    border-color: var(--accent);
+  }
+
+  .filter-input {
+    width: 200px;
+  }
+
+  .filter-reset {
+    background: rgba(239,68,68,0.12);
+    border: 1px solid rgba(239,68,68,0.3);
+    border-radius: 8px;
+    color: var(--red);
+    font-family: 'Sora', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 6px 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-left: auto;
+  }
+
+  .filter-reset:hover { background: rgba(239,68,68,0.2); }
+
+  /* ── TABLE ── */
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: 10px;
+    margin-top: 0.5rem;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+  }
+
+  thead tr {
+    border-bottom: 1px solid var(--border);
+  }
+
+  th {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    padding: 10px 12px;
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition: color 0.2s;
+  }
+
+  th:hover { color: var(--accent); }
+
+  td {
+    padding: 10px 12px;
+    border-bottom: 1px solid rgba(30,45,71,0.6);
+    color: var(--text);
+    vertical-align: top;
+  }
+
+  tbody tr:hover { background: rgba(59,130,246,0.05); }
+
+  .badge {
+    display: inline-block;
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+  }
+
+  .badge-journal { background: rgba(59,130,246,0.2); color: #60a5fa; border: 1px solid rgba(59,130,246,0.3); }
+  .badge-conference { background: rgba(139,92,246,0.2); color: #a78bfa; border: 1px solid rgba(139,92,246,0.3); }
+  .badge-book { background: rgba(245,158,11,0.2); color: #fcd34d; border: 1px solid rgba(245,158,11,0.3); }
+  .badge-published { background: rgba(16,185,129,0.15); color: #34d399; border: 1px solid rgba(16,185,129,0.3); }
+  .badge-accepted { background: rgba(6,182,212,0.15); color: #22d3ee; border: 1px solid rgba(6,182,212,0.3); }
+  .badge-submitted { background: rgba(100,116,139,0.2); color: #94a3b8; border: 1px solid rgba(100,116,139,0.3); }
+  .badge-q1 { background: rgba(16,185,129,0.2); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.4); }
+  .badge-q2 { background: rgba(59,130,246,0.2); color: #93c5fd; border: 1px solid rgba(59,130,246,0.4); }
+  .badge-q3 { background: rgba(245,158,11,0.15); color: #fcd34d; border: 1px solid rgba(245,158,11,0.3); }
+  .badge-q4 { background: rgba(239,68,68,0.15); color: #fca5a5; border: 1px solid rgba(239,68,68,0.3); }
+
+  .rank-cell {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+
+  .faculty-name { font-weight: 600; color: var(--text); }
+  .pub-count { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 0.95rem; }
+
+  /* ── PATENT SECTION ── */
+  .patent-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 1rem;
+    max-height: 420px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  .patent-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.1rem;
+    border-left: 3px solid var(--gold);
+    transition: transform 0.2s;
+  }
+
+  .patent-card:hover { transform: translateX(3px); }
+
+  .patent-title {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 0.5rem;
+    line-height: 1.4;
+  }
+
+  .patent-meta {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .patent-faculty {
+    font-size: 0.7rem;
+    color: var(--accent2);
+    font-weight: 600;
+  }
+
+  .patent-year {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--muted);
+  }
+
+  /* ── SPARKBARS ── */
+  .sparkbar-wrap { display: flex; flex-direction: column; gap: 8px; }
+
+  .sparkbar-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .sparkbar-label {
+    font-size: 0.75rem;
+    width: 130px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--text);
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+
+  .sparkbar-track {
+    flex: 1;
+    background: rgba(30,45,71,0.8);
+    border-radius: 3px;
+    height: 6px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .sparkbar-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transition: width 0.8s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .sparkbar-val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--muted);
+    width: 28px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  /* ── YEAR PILLS ── */
+  .year-pills {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+  }
+
+  .year-pill {
+    font-size: 0.72rem;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.2s;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .year-pill:hover, .year-pill.active {
+    background: rgba(59,130,246,0.2);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* ── TABS ── */
+  .tab-row {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 1.25rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0;
+  }
+
+  .tab-btn {
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    color: var(--muted);
+    font-family: 'Sora', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 8px 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ── SCROLL ── */
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  /* ── PAGINATION ── */
+  .pagination {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    justify-content: flex-end;
+    margin-top: 1rem;
+  }
+
+  .page-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'Sora', sans-serif;
+    font-size: 0.75rem;
+    padding: 5px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .page-btn:hover, .page-btn.active {
+    background: rgba(59,130,246,0.15);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .page-info { font-size: 0.72rem; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+
+  /* ── STAT ROW ── */
+  .stat-row {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.75rem;
+  }
+
+  .stat-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 0.75rem;
+  }
+
+  .stat-chip-label { color: var(--muted); font-weight: 500; }
+  .stat-chip-val { font-weight: 700; color: var(--text); font-family: 'JetBrains Mono', monospace; }
+
+  /* ── TREND INLINE ── */
+  .trend-up { color: var(--green); font-size: 0.7rem; font-weight: 600; }
+
+  /* ── FOOTER ── */
+  .footer {
+    text-align: center;
+    padding: 2rem;
+    font-size: 0.72rem;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    margin-top: 3rem;
+  }
+
+  /* ── ANIMATE ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .kpi-card { animation: fadeUp 0.4s ease both; }
+  .kpi-card:nth-child(1) { animation-delay: 0.05s; }
+  .kpi-card:nth-child(2) { animation-delay: 0.10s; }
+  .kpi-card:nth-child(3) { animation-delay: 0.15s; }
+  .kpi-card:nth-child(4) { animation-delay: 0.20s; }
+  .kpi-card:nth-child(5) { animation-delay: 0.25s; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 1200px) {
+    .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+    .chart-grid-3 { grid-template-columns: 1fr 1fr; }
+    .chart-grid-alt { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 768px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .chart-grid-2 { grid-template-columns: 1fr; }
+    .header-nav { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="logo-group">
+      <div class="logo-icon">ICT</div>
+      <div class="logo-text">
+        <div class="dept">Department of ICT</div>
+        <div class="univ">Pandit Deendayal Energy University · Research Analytics</div>
+      </div>
+    </div>
+    <nav class="header-nav">
+      <button class="nav-btn active" onclick="scrollToSection('overview')">Overview</button>
+      <button class="nav-btn" onclick="scrollToSection('publications')">Publications</button>
+      <button class="nav-btn" onclick="scrollToSection('faculty')">Faculty</button>
+      <button class="nav-btn" onclick="scrollToSection('patents')">Patents</button>
+    </nav>
+    <div class="header-badge">AY 2017–2025</div>
+  </div>
+</header>
+
+<main class="main">
+
+  <!-- FILTERS -->
+  <div class="filters-bar" id="filtersBar">
+    <div class="filter-group">
+      <span class="filter-label">Year</span>
+      <select class="filter-select" id="filterYear" onchange="applyFilters()">
+        <option value="">All Years</option>
+        <option value="2025">2025</option>
+        <option value="2024">2024</option>
+        <option value="2023">2023</option>
+        <option value="2022">2022</option>
+        <option value="2017">2017</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Faculty</span>
+      <select class="filter-select" id="filterFaculty" onchange="applyFilters()">
+        <option value="">All Faculty</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Type</span>
+      <select class="filter-select" id="filterType" onchange="applyFilters()">
+        <option value="">All Types</option>
+        <option value="Journal">Journal</option>
+        <option value="Conference">Conference</option>
+        <option value="Book Chapter">Book Chapter</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Status</span>
+      <select class="filter-select" id="filterStatus" onchange="applyFilters()">
+        <option value="">All Status</option>
+        <option value="Published">Published</option>
+        <option value="Accepted">Accepted</option>
+        <option value="Submitted">Submitted</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Search</span>
+      <input class="filter-input" type="text" id="filterSearch" placeholder="Search title, faculty..." oninput="applyFilters()">
+    </div>
+    <button class="filter-reset" onclick="resetFilters()">✕ Reset</button>
+  </div>
+
+  <!-- ── OVERVIEW ── -->
+  <div id="overview">
+    <div class="section-header">
+      <div class="section-dot"></div>
+      <span class="section-label">Overview · Key Metrics</span>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card" style="--kpi-color: #3b82f6">
+        <span class="kpi-icon">👩‍🏫</span>
+        <div class="kpi-value" id="kpi-faculty">28</div>
+        <div class="kpi-label">Active Faculty</div>
+        <div class="kpi-sub">ICT Department, PDEU</div>
+      </div>
+      <div class="kpi-card" style="--kpi-color: #8b5cf6">
+        <span class="kpi-icon">📄</span>
+        <div class="kpi-value" id="kpi-pubs">229</div>
+        <div class="kpi-label">Total Publications</div>
+        <div class="kpi-sub"><span class="kpi-accent">↑ 135%</span> vs 2022</div>
+      </div>
+      <div class="kpi-card" style="--kpi-color: #06b6d4">
+        <span class="kpi-icon">📰</span>
+        <div class="kpi-value" id="kpi-journals">-</div>
+        <div class="kpi-label">Journal Papers</div>
+        <div class="kpi-sub"><span class="kpi-accent" id="kpi-q1-count">-</span> in Q1 Journals</div>
+      </div>
+      <div class="kpi-card" style="--kpi-color: #f59e0b">
+        <span class="kpi-icon">🏛️</span>
+        <div class="kpi-value" id="kpi-conferences">-</div>
+        <div class="kpi-label">Conference Papers</div>
+        <div class="kpi-sub">IEEE, ACM & more</div>
+      </div>
+      <div class="kpi-card" style="--kpi-color: #10b981">
+        <span class="kpi-icon">💡</span>
+        <div class="kpi-value" id="kpi-patents">-</div>
+        <div class="kpi-label">Patents & IPR</div>
+        <div class="kpi-sub">Granted, Filed & Applied</div>
+      </div>
+    </div>
+
+    <!-- ── CHARTS ROW 1 ── -->
+    <div class="section-header">
+      <div class="section-dot" style="background:#8b5cf6; box-shadow: 0 0 10px #8b5cf6"></div>
+      <span class="section-label" style="color:#8b5cf6">Publication Trends</span>
+    </div>
+
+    <div class="chart-grid-3">
+      <div class="card">
+        <div class="card-title">Year-wise Publication Growth</div>
+        <div class="card-sub">Total publications per academic year, by type</div>
+        <div class="chart-wrap" style="height:240px">
+          <canvas id="chartYearTrend"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Publication Type Distribution</div>
+        <div class="card-sub">Journal vs Conference vs Book Chapter</div>
+        <div class="chart-wrap" style="height:240px; display:flex; align-items:center; justify-content:center;">
+          <canvas id="chartTypePie" style="max-height:220px"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Publication Status</div>
+        <div class="card-sub">Published / Accepted / Submitted</div>
+        <div class="chart-wrap" style="height:240px; display:flex; align-items:center; justify-content:center;">
+          <canvas id="chartStatusDonut" style="max-height:220px"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── CHARTS ROW 2 ── -->
+    <div class="section-header" style="margin-top:1.5rem">
+      <div class="section-dot" style="background:#06b6d4; box-shadow: 0 0 10px #06b6d4"></div>
+      <span class="section-label" style="color:#06b6d4">Research Impact</span>
+    </div>
+
+    <div class="chart-grid-alt">
+      <div class="card">
+        <div class="card-title">Faculty Publication Ranking</div>
+        <div class="card-sub">Top 12 faculty by total publications</div>
+        <div class="chart-wrap" style="height:280px">
+          <canvas id="chartFacBar"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Quartile Distribution</div>
+        <div class="card-sub">Journal quality classification (Scopus)</div>
+        <div style="margin-bottom:1rem">
+          <div class="chart-wrap" style="height:160px; display:flex; align-items:center; justify-content:center;">
+            <canvas id="chartQuartile" style="max-height:160px"></canvas>
+          </div>
+        </div>
+        <div class="sparkbar-wrap" id="quartileDetails"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── PUBLICATIONS ── -->
+  <div id="publications">
+    <div class="section-header">
+      <div class="section-dot" style="background:#f59e0b; box-shadow: 0 0 10px #f59e0b"></div>
+      <span class="section-label" style="color:#f59e0b">All Publications</span>
+    </div>
+
+    <div class="card">
+      <div class="tab-row">
+        <button class="tab-btn active" onclick="switchTab('all')">All</button>
+        <button class="tab-btn" onclick="switchTab('journal')">Journals</button>
+        <button class="tab-btn" onclick="switchTab('conference')">Conferences</button>
+        <button class="tab-btn" onclick="switchTab('book')">Book Chapters</button>
+      </div>
+
+      <div id="pub-stats-row" class="stat-row"></div>
+
+      <div class="table-wrap">
+        <table id="pubTable">
+          <thead>
+            <tr>
+              <th onclick="sortTable('idx')" title="Serial">#</th>
+              <th onclick="sortTable('faculty')">Faculty</th>
+              <th onclick="sortTable('year')">Year</th>
+              <th onclick="sortTable('category')">Type</th>
+              <th onclick="sortTable('title')">Title</th>
+              <th onclick="sortTable('status')">Status</th>
+              <th onclick="sortTable('quartile')">Quartile</th>
+            </tr>
+          </thead>
+          <tbody id="pubTableBody"></tbody>
+        </table>
+      </div>
+      <div class="pagination" id="pubPagination"></div>
+    </div>
+  </div>
+
+  <!-- ── FACULTY ── -->
+  <div id="faculty">
+    <div class="section-header">
+      <div class="section-dot" style="background:#10b981; box-shadow: 0 0 10px #10b981"></div>
+      <span class="section-label" style="color:#10b981">Faculty Performance</span>
+    </div>
+
+    <div class="chart-grid-2">
+      <div class="card">
+        <div class="card-title">Faculty Leaderboard</div>
+        <div class="card-sub">Publications, journals, conferences & patents per faculty</div>
+        <div class="table-wrap">
+          <table id="facTable">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th onclick="sortFacTable('faculty')">Faculty</th>
+                <th onclick="sortFacTable('total')" title="Total">Total</th>
+                <th onclick="sortFacTable('journal')" title="Journals">Jnl</th>
+                <th onclick="sortFacTable('conference')" title="Conferences">Conf</th>
+                <th onclick="sortFacTable('book')" title="Book Chapters">Book</th>
+                <th onclick="sortFacTable('q1')" title="Q1 Papers">Q1</th>
+                <th onclick="sortFacTable('patents')" title="Patents">Patents</th>
+              </tr>
+            </thead>
+            <tbody id="facTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Publications per Faculty (Spark View)</div>
+        <div class="card-sub">All 28 faculty members ranked by output</div>
+        <div class="sparkbar-wrap" id="facSparkbars" style="max-height:400px; overflow-y:auto;"></div>
+      </div>
+    </div>
+
+    <!-- Year distribution per faculty (top 8) -->
+    <div class="card" style="margin-top:1.25rem">
+      <div class="card-title">Year-wise Distribution · Top 8 Faculty</div>
+      <div class="card-sub">Publication output per year for highest-performing faculty members</div>
+      <div class="chart-wrap" style="height:280px">
+        <canvas id="chartFacYear"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── PATENTS ── -->
+  <div id="patents">
+    <div class="section-header">
+      <div class="section-dot" style="background:#f59e0b; box-shadow: 0 0 10px #f59e0b"></div>
+      <span class="section-label" style="color:#f59e0b">Patents & Intellectual Property</span>
+    </div>
+
+    <div class="chart-grid-2">
+      <div class="card">
+        <div class="card-title">Patent Category Breakdown</div>
+        <div class="card-sub">Product, Process, Design & Copyright</div>
+        <div class="chart-wrap" style="height:220px; display:flex; align-items:center; justify-content:center">
+          <canvas id="chartPatentCat" style="max-height:220px"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Patents by Faculty</div>
+        <div class="card-sub">Faculty-wise IPR contributions</div>
+        <div class="sparkbar-wrap" id="patentFacSpark"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:1.25rem">
+      <div class="card-title">Patent Register</div>
+      <div class="card-sub">All <span id="patent-count-label">—</span> patents/copyrights filed by ICT faculty</div>
+      <div class="patent-grid" id="patentGrid"></div>
+    </div>
+  </div>
+
+</main>
+
+<footer class="footer">
+  ICT Department Research Analytics Dashboard · Pandit Deendayal Energy University · Data: AY 2017–2025
+</footer>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  EMBEDDED DATA
+// ═══════════════════════════════════════════════════════
+const RAW_PUBS = [{"faculty":"Abhishek Joshi","year":2025,"category":"Journal","title":"Employing machine learning for hyperspectral image classification: traditional approaches and modern trends","status":"Published","quartile":"Q1"},{"faculty":"Abhishek Joshi","year":2025,"category":"Journal","title":"Predictive and Energy Aware Clustering in FANETs Using Kalman Filter-Based Mobility Estimation","status":"Submitted","quartile":"Q2"},{"faculty":"Abhishek Joshi","year":2025,"category":"Journal","title":"Hierarchical Road Surface Classification using Fine-tuned CNNs on Ground Imagery","status":"Submitted","quartile":"Q2"},{"faculty":"Abhishek Joshi","year":2025,"category":"Conference","title":"Forest Fire Monitoring Using TinyML-Enabled Wireless Sensor Networks","status":"Published","quartile":null},{"faculty":"Abhishek Joshi","year":2025,"category":"Conference","title":"Hardware Implementation of FANET Using FANS","status":"Published","quartile":null},{"faculty":"Abhishek Joshi","year":2025,"category":"Conference","title":"TinyML-Enabled Predictive Maintenance for Urban Infrastructure using Cluster-Based Wireless Sensor Networks","status":"Accepted","quartile":null},{"faculty":"Abhishek Joshi","year":2025,"category":"Conference","title":"TinyML-Driven Edge Computing for Landslide Prediction and Monitoring","status":"Accepted","quartile":null},{"faculty":"Abhishek Joshi","year":2025,"category":"Conference","title":"TinyML-Based Framework for Indoor Plant Classification and Microclimate Monitoring","status":"Accepted","quartile":null},{"faculty":"Abhishek Joshi","year":2025,"category":"Conference","title":"IoT based wearable device for assisting Autism Spectrum Disorder (ASD) patients","status":"Accepted","quartile":null},{"faculty":"Abhishek Joshi","year":2024,"category":"Conference","title":"Optimizing fanet performance using realistic mobility model","status":"Published","quartile":null},{"faculty":"Abhishek Kumar","year":2025,"category":"Journal","title":"Differential Privacy Enabled Federated LSTM Model for Decentralized Active User Detection in 6G Cell-Free mMIMO Networks","status":"Published","quartile":null},{"faculty":"Abhishek Kumar","year":2025,"category":"Conference","title":"Federated Learning with LSTM Based Active User Detection for CF-mMIMO Network for 6G Communication System","status":"Published","quartile":null},{"faculty":"Abhishek Kumar","year":2025,"category":"Conference","title":"Integrated NOMA and mmWave-Assisted SWIPT for Full-Duplex Cooperative V2V System","status":"Published","quartile":null},{"faculty":"Abhishek Kumar","year":2025,"category":"Conference","title":"Performance Analysis of an Optimum Multi-User MIMO Enabled Wi-Fi Network for Smart University Campus Applications","status":"Published","quartile":null},{"faculty":"Abhishek Kumar","year":2024,"category":"Conference","title":"NOMA Pilot Based Channel Estimation for 6G CF\u2013mMIMO Communication System","status":"Published","quartile":null},{"faculty":"Abhishek Kumar","year":2024,"category":"Conference","title":"Performance Analysis of Single Side Band Continuous Phase Modulation in Rayleigh Fading Channel","status":"Published","quartile":null},{"faculty":"Anand Singh ","year":2024,"category":"Journal","title":"Performance analysis of OIRS-aided indoor VLC systems under dynamic human blockages and random UE orientation","status":"Published","quartile":"Q1"},{"faculty":"Anand Singh ","year":2024,"category":"Journal","title":"Characterization of Dynamic Blockages for VLC-Enabled Indoor Industrial Networks","status":"Published","quartile":"Q1"},{"faculty":"Anand Singh ","year":2024,"category":"Journal","title":"Energy Efficient OIRS-aided VLC Systems Employing ML-based User Orientation and Obstacle Awareness","status":"Published","quartile":"Q1"},{"faculty":"Anand Singh ","year":2024,"category":"Journal","title":"On the Optimal Evaluation of the Irradiance Angle and the Orientation in OIRS-Aided Vehicle Communication Systems","status":"Published","quartile":"Q1"},{"faculty":"Anand Singh ","year":2025,"category":"Journal","title":"Optimal UAV deployment and LED power allocation strategies for VLC-enabled indoor communication networks","status":"Published","quartile":"Q1"},{"faculty":"Anand Singh ","year":2025,"category":"Conference","title":"Enhancing GNSS Resiliency Against Spoofing and Jamming Employing Deep Neural Networks","status":"Accepted","quartile":null},{"faculty":"Anand Singh ","year":2025,"category":"Conference","title":"IRS-assisted VLC versus mmWave Indoor Communication Systems: Performance Comparison and Trade-offs","status":"Accepted","quartile":null},{"faculty":"Anand Singh ","year":2025,"category":"Conference","title":"Dynamic Intelligent Surface-Assisted VLC for Autonomous Vehicle Coordination at Intersections","status":"Accepted","quartile":null},{"faculty":"Arpan Desai","year":2025,"category":"Journal","title":"Dual-Band Reflective Metasurface Integrated Circularly Polarized Antenna for Sub-6 GHz 5G N77 and Wi-Fi 7 Applications","status":"Published","quartile":"Q1"},{"faculty":"Arpan Desai","year":2025,"category":"Journal","title":"A Compact High-Selectivity Planar Endfire Filtenna for mm-wave Applications","status":"Published","quartile":"Q2"},{"faculty":"Arpan Desai","year":2025,"category":"Journal","title":"Design Innovative High-Gain MIMO Cylindrical DRA with Surface-Mounted Horn for Enhanced WLAN Connectivity","status":"Published","quartile":"Q1"},{"faculty":"Arpan Desai","year":2025,"category":"Journal","title":"Dual-Band Circularly-Polarized Antenna Forming Unit Configurations Featuring Polarization Selectivity and Diversity for Millimeter-Wave Satellite Applications","status":"Published","quartile":"Q1"},{"faculty":"Arpan Desai","year":2025,"category":"Journal","title":"Metasurface integrated dual polarized all textile antenna for WBAN application","status":"Published","quartile":"Q2"},{"faculty":"Arpan Desai","year":2025,"category":"Conference","title":"Electrically Thin Wideband Planar Antenna Array for mm-Wave Navigation in Autonomous UAV Systems","status":"Published","quartile":null},{"faculty":"Arpan Desai","year":2025,"category":"Conference","title":"Waveguide-to-Microstrip Antipodal End-Fire Antenna Design for mm-Wave Applications","status":"Published","quartile":null},{"faculty":"Arpan Desai","year":2025,"category":"Conference","title":"Reconfigurable Compact Antenna System with Gain Selectivity and Frequency Adaptability for Smartphone Integration","status":"Published","quartile":null},{"faculty":"Arpan Desai","year":2025,"category":"Conference","title":"Textile-Based Dual Band Dual Polarized Reflective Metasurface for WBAN Applications","status":"Published","quartile":null},{"faculty":"Arpan Desai","year":2025,"category":"Conference","title":"Wide-Band Dual Circularly Polarized Aperture Coupled ME Dipole MIMO Antenna for mm-Wave Applications","status":"Published","quartile":null},{"faculty":"Arpan Desai","year":2025,"category":"Conference","title":"Wideband High-Performance Antenna Design with Enhanced Pattern Integrity for mm-Wave 5G Smartphones Applications","status":"Published","quartile":null},{"faculty":"Bablu Singh","year":2025,"category":"Journal","title":"Spectrum optimization in 5G mobile communication using proposed SFeNB model and cognitive radio technology","status":"Published","quartile":"Q2"},{"faculty":"Bablu Singh","year":2024,"category":"Journal","title":"Enhancing IoT connectivity through spectrum sharing in 5G networks","status":"Published","quartile":"Q2"},{"faculty":"Bablu Singh","year":2025,"category":"Book Chapter","title":"Application Perspectives of Digital Twin in Healthcare Using Metaverse\u201d in book titled \u201cMetaverse Technologies, Security and Applications for Healthcare","status":"Published","quartile":null},{"faculty":"Bablu Singh","year":2025,"category":"Conference","title":"Explainable Brain Tumor Classification using CNN and GradCAM","status":"Published","quartile":null},{"faculty":"Bablu Singh","year":2025,"category":"Conference","title":"Deep Learning-Based Automated Diagnosis and Classification of Rice Leaf Diseases Using CNN Architectures for Sustainable Agriculture","status":"Published","quartile":null},{"faculty":"Bablu Singh","year":2025,"category":"Conference","title":"Development of Multilayer IOT Enables Intrusion Detection System For Physical Objects","status":"Published","quartile":null},{"faculty":"Bablu Singh","year":2025,"category":"Journal","title":"Differential Privacy Enabled Federated LSTM Model for Decentralized Active User Detection in 6G Cell-Free mMIMO Networks","status":"Published","quartile":"Q1"},{"faculty":"Deepak Sahu","year":2023,"category":"Journal","title":"Deep learning based relay selection and precoders design for IoT cognitive relay networks","status":"Published","quartile":"Q2"},{"faculty":"Deepak Sahu","year":2025,"category":"Journal","title":"Deep Learning-Assisted Relay Selection and Precoding in Energy-Centric MIMO Cognitive Networks","status":null,"quartile":"Q1"},{"faculty":"Deepak Sahu","year":2025,"category":"Conference","title":"Outage Performance of Cooperative NOMA-Inspired Overlay CR System with ISIC and ICSI","status":"Published","quartile":null},{"faculty":"Deepak Sahu","year":2025,"category":"Conference","title":"Predictive Analytics for Stock Market Price Using LSTM Model","status":"Published","quartile":null},{"faculty":"Deepak Sahu","year":2024,"category":"Conference","title":"Evaluating Energy Efficiency in Two-Way MIMO CRNs: A Joint Approach to Relay Selection and Precoder Design","status":"Published","quartile":null},{"faculty":"Deepak Sahu","year":2025,"category":"Conference","title":"Design and FPGA Implementation of CNN Accelerator with RISC-V for System-On-Chip","status":"Accepted","quartile":null},{"faculty":"Deepak Sahu","year":2025,"category":"Conference","title":"Robust Energy-Aware Precoding and Relay Selection for MIMO-Based Shared Spectrum Networks","status":"Accepted","quartile":null},{"faculty":"Deepak Sahu","year":2025,"category":"Conference","title":"BER Analysis of ACO-OFDM, DCO-OFDM, and OOK in Indoor VLC: Impact of SNR, Responsivity, FoV and QAM Order","status":"Submitted","quartile":null},{"faculty":"Devlina Adihikari","year":2022,"category":"Conference","title":"A Dynamic Spectrum Allocation Scheme to Limit the FWM Effects in Elastic Optical Networks","status":"Published","quartile":null},{"faculty":"Devlina Adihikari","year":2022,"category":"Book Chapter","title":"Chapter 18: Software for Optical Network Modelling","status":"Published","quartile":null},{"faculty":"Devlina Adihikari","year":2023,"category":"Conference","title":"Eye Health Monitoring System","status":"Published","quartile":null},{"faculty":"Devlina Adihikari","year":2023,"category":"Conference","title":"An intelligent cardiac arrest detection using boosting based classifier","status":"Published","quartile":null},{"faculty":"Devlina Adihikari","year":2024,"category":"Conference","title":"Digital Twinning for Battery Systems: A Comprehensive Review","status":"Accepted","quartile":null},{"faculty":"Devlina Adihikari","year":2025,"category":"Conference","title":"Weaving Intelligence into the Fabric of Light: AI and SDM","status":"Published","quartile":null},{"faculty":"Devlina Adihikari","year":2025,"category":"Conference","title":"Priority-Aware Resource Allocation Strategies for Space Division Multiplexing-enabled Elastic Optical Networks","status":"Published","quartile":null},{"faculty":"Devlina Adihikari","year":2025,"category":"Conference","title":"Securing the Spatial Frontier: A Review of Threats and Defenses in SDM Optical Networks","status":"Published","quartile":null},{"faculty":"Gangaprasad Pandey","year":2025,"category":"Journal","title":"Metasurface integrated dual polarized all textile antenna for WBAN application","status":"Published","quartile":null},{"faculty":"Gangaprasad Pandey","year":2025,"category":"Conference","title":"Textile-Based Dual Band Dual Polarized Reflective Metasurface for WBAN Applications","status":"Published","quartile":null},{"faculty":"Gangaprasad Pandey","year":2024,"category":"Conference","title":"Design and Analysis of Narrowband 28.0 GHz n257 and n261 for Short Range Communication with Higher Data Rates","status":"Published","quartile":"Q2"},{"faculty":"Gangaprasad Pandey","year":2024,"category":"Conference","title":"A Four-Port Super-Wideband Monopole Antenna Including Multi-Band Wireless Applications for On-Body Applications with SAR Analysis","status":"Published","quartile":"Q3"},{"faculty":"Gangaprasad Pandey","year":2024,"category":"Conference","title":"Dual-band E-textile artificial magnetic conductor","status":"Published","quartile":"Q1"},{"faculty":"Gangaprasad Pandey","year":2024,"category":"Journal","title":"A Narrow Beam Gain Enhanced Wideband Antenna Array Using Slits, I\u2010Slots, and L\u2010Shaped Reflector for 5G Millimeter Wave Applications","status":"Published","quartile":null},{"faculty":"Gangaprasad Pandey","year":2023,"category":"Book Chapter","title":"Operating Frequency Prediction of Annular Ring Microstrip Antenna Using Extreme Learning Machine","status":"Published","quartile":null},{"faculty":"Gangaprasad Pandey","year":2023,"category":"Conference","title":"A 5g-mmwave four-port mimo antenna including high diversity performance in narrow bandwidth","status":"Published","quartile":null},{"faculty":"Gangaprasad Pandey","year":2023,"category":"Conference","title":"A high Gain Wideband Inverted E-shaped Antenna Array for 5G mmWave Applications","status":"Published","quartile":null},{"faculty":"Gangaprasad Pandey","year":2023,"category":"Conference","title":"A Circular Patch with Rectangular-Slotted Ground Super-Wideband Two-Port MIMO Antenna for Multiple Wireless Applications","status":"Published","quartile":null},{"faculty":"Gangaprasad Pandey","year":2023,"category":"Conference","title":"Energy harvesting antenna from Wi-Fi, WiMAX and ISM bands","status":"Published","quartile":null},{"faculty":"Gangaprasad Pandey","year":2023,"category":"Conference","title":"A Super-Wideband Multiband MIMO Antenna for Microwave and Millimeter Wave Wireless Applications","status":"Published","quartile":null},{"faculty":"Gangaprasad Pandey","year":2023,"category":"Journal","title":"Miniaturized quad-port conformal multi-band (QPC-MB) MIMO antenna for on-body wireless systems in microwave-millimeter bands","status":"Published","quartile":null},{"faculty":"Gangaprasad Pandey","year":2023,"category":"Conference","title":"U Slot in Wearable Microstrip Antenna for Multiband Operation","status":"Published","quartile":null},{"faculty":"Gangaprasad Pandey","year":2023,"category":"Conference","title":"A Low-Profile Wide-Band Directional Antenna using A Dual-Layer Tapered Shape Artificial Magnetic Conductor Surface","status":"Published","quartile":null},{"faculty":"Gangaprasad Pandey","year":2023,"category":"Conference","title":"A Tri-Band Quad Feed MIMO TB Antenna with Two-Narrow in Ku-K Bands and n259/n260 5G-mmWave FR2-Bands","status":"Published","quartile":null},{"faculty":"Gangaprasad Pandey","year":2023,"category":"Conference","title":"Multiband Wearable Antenna for Energy Harvesting Application","status":"Published","quartile":null},{"faculty":"Gangaprasad Pandey","year":2022,"category":"Conference","title":"Ultrawideband printed monopole antenna for X band and 5G applications","status":"Published","quartile":null},{"faculty":"Gangaprasad Pandey","year":2021,"category":"Journal","title":"Pattern correction in planar antenna array using multi-objective particle swarm optimization and continuous excitation","status":"Published","quartile":null},{"faculty":"Gangaprasad Pandey","year":2021,"category":"Journal","title":"Efficient Isolation Modelling for Two-Port MIMO Antenna by Gaussian Process Regression.","status":"Published","quartile":null},{"faculty":"Gangaprasad Pandey","year":2021,"category":"Journal","title":"Efficient modelling of compact microstrip antenna using machine learning","status":"Published","quartile":null},{"faculty":"Gangaprasad Pandey","year":2021,"category":"Journal","title":"A dual-band high-gain microstrip antenna with a defective frequency selective surface for wireless applications","status":"Published","quartile":null},{"faculty":"Gangaprasad Pandey","year":2021,"category":"Book Chapter","title":"Resonant frequency prediction of patch antenna in the presence of inserted airgap using machine learning","status":"Published","quartile":null},{"faculty":"Gangaprasad Pandey","year":2021,"category":"Book Chapter","title":"Resonant Frequency Prediction of Patch Antenna in the Presence of Inserted Airgap Using Machine Learning","status":"Published","quartile":null},{"faculty":"Gangaprasad Pandey","year":2021,"category":"Conference","title":"A Parametric Analysis and Simulation Study of Planar Inverted F Antenna for 5G Dongle Application","status":"Published","quartile":null},{"faculty":"Gangaprasad Pandey","year":2020,"category":"Journal","title":"A high gain wideband circularly polarized microstrip antenna","status":"Published","quartile":null},{"faculty":"Gangaprasad Pandey","year":2020,"category":"Journal","title":"Two port compact MIMO antenna for ISM band applications","status":"Published","quartile":null},{"faculty":"Gangaprasad Pandey","year":2020,"category":"Journal","title":"Modeling of a dual circularly polarized capacitive-coupled slit-loaded truncated microstrip antenna","status":"Published","quartile":null},{"faculty":"Gaurav Bhargava","year":2025,"category":"Journal","title":"APD\u2013SSPP: Enhancing Linearization of Power Amplifier Using Spoof Surface Plasmon Polariton Propagation","status":"Published","quartile":"Q3"},{"faculty":"Gaurav Bhargava","year":2025,"category":"Conference","title":"A High-Efficiency Diplexer-Based Compact and Wideband Power Amplifier for 5G/6G Front-Ends","status":"Accepted","quartile":null},{"faculty":"Gunjan Thakur","year":2024,"category":"Journal","title":"Internet of things enabled rail-wheel contact temperature monitoring using fiber Bragg grating sensors","status":"Published","quartile":"Q3"},{"faculty":"Gunjan Thakur","year":2024,"category":"Conference","title":"IoT based Soyabean Pest Classification using Transfer Learning and Explainable AI","status":"Published","quartile":null},{"faculty":"Gunjan Thakur","year":2025,"category":"Journal","title":"Predictive and Energy Aware Clustering in FANETs using Kalman Filter based Mobility Estimation","status":"Submitted","quartile":"Q2"},{"faculty":"Gunjan Thakur","year":2025,"category":"Conference","title":"Design of Energy Efficient 16-bit Reversible ALU for Low Power IoT Applications","status":"Published","quartile":null},{"faculty":"Gunjan Thakur","year":2025,"category":"Conference","title":"Design of Optimized Carry Select Adder (OCSA) for Low-Power IoT Applications","status":"Published","quartile":null},{"faculty":"Gunjan Thakur","year":2025,"category":"Conference","title":"Real-Time American Sign Language to Text and Speech Conversion Using Keypoint-Based Hand Gesture Recognition","status":"Accepted","quartile":null},{"faculty":"Gunjan Thakur","year":2025,"category":"Conference","title":"IoT based wearable device for assisting Autism Spectrum Disorder (ASD) patients","status":"Accepted","quartile":null},{"faculty":"Gunjan Thakur","year":2025,"category":"Conference","title":"TinyML-Based Framework for Indoor Plant Classification and Microclimate Monitoring","status":"Accepted","quartile":null},{"faculty":"Gunjan Thakur","year":2025,"category":"Conference","title":"Design and FPGA Implementation of CNN Accelerator with RISC-V for System-On-Chip","status":"Accepted","quartile":null},{"faculty":"Gunjan Thakur","year":2025,"category":"Conference","title":"Low Power UART architecture with integrated SECDED for reliable Asynchronous communication","status":"Submitted","quartile":null},{"faculty":"Gunjan Thakur","year":2025,"category":"Conference","title":"Design and FPGA implementation of Low-Power clock gated CNN Accelerator","status":"Accepted","quartile":null},{"faculty":"Hardik Vyas","year":null,"category":"Journal","title":"Design of an all-dielectric metasurface spectral filter array for compact high-performance reconstructive spectrometry","status":"Published","quartile":"Q3"},{"faculty":"Kamal Garg","year":2023,"category":"Conference","title":"Performance of Deep Learning Assisted Visible Light Communications Impaired by Blockages","status":"Published","quartile":null},{"faculty":"Kamal Garg","year":2024,"category":"Journal","title":"Hybrid RF-VLC Communication System: Performance Analysis and Deep Learning Detection in the Presence of Blockages","status":"Published","quartile":"Q1"},{"faculty":"Kamal Garg","year":2024,"category":"Journal","title":"Performance analysis of RQAM for MIMO dual-hop cooperative underwater VLC system","status":"Published","quartile":"Q2"},{"faculty":"Kamal Garg","year":2024,"category":"Journal","title":"Analysis of Multi-User-Based UAV System With Outdated CSI","status":"Published","quartile":"Q1"},{"faculty":"Kamal Garg","year":2024,"category":"Journal","title":"On the capacity of a SIM-based cooperative NLOS UVC system with best relay selection","status":"Published","quartile":"Q1"},{"faculty":"Kamal Garg","year":2024,"category":"Journal","title":"On Performance of Integrated Satellite HAPS Ground Communication: Aerial IRS Node vs Terrestrial IRS Node","status":"Published","quartile":"Q1"},{"faculty":"Kamal Garg","year":2025,"category":"Conference","title":"Deep Learning Based Symbol Detection in NLOS Ultraviolet Communication with Imperfect Channel State Information","status":"Published","quartile":null},{"faculty":"Kamal Garg","year":2025,"category":"Conference","title":"Real-Time American Sign Language to Text and Speech Conversion Using Keypoint-Based Hand Gesture Recognition","status":"Accepted","quartile":null},{"faculty":"Jigar Kumar Shah","year":2025,"category":"Journal","title":"Enhanced Aiot Multi-Modal Fusion for Human Activity Recognition in Ambient Assisted Living Environment","status":null,"quartile":null},{"faculty":"Jigar Kumar Shah","year":2024,"category":"Journal","title":"Patterns in the Chaos: The Moving Hurst Indicator and Its Role in Indian Market Volatility","status":null,"quartile":null},{"faculty":"Jigar Kumar Shah","year":2022,"category":"Journal","title":"Towards enhancing the health standards of elderly: role of ambient sensors and user perspective","status":null,"quartile":null},{"faculty":"Jigar Kumar Shah","year":2022,"category":"Journal","title":"Artificial intelligence framework for MSME sectors with focus on design and manufacturing industries","status":null,"quartile":null},{"faculty":"Jigar Kumar Shah","year":2025,"category":"Conference","title":"Predictive Analytics for Stock Market Price Using LSTM Model","status":null,"quartile":null},{"faculty":"Jigar Kumar Shah","year":2025,"category":"Conference","title":"Detecting Deepfake Images with Enhanced Generative Adversarial Networks","status":null,"quartile":null},{"faculty":"Jigar Kumar Shah","year":2023,"category":"Conference","title":"Real-time Text Recognition and Text-to-Speech Processing System for Visually Impaired","status":null,"quartile":null},{"faculty":"Jigar Kumar Shah","year":2023,"category":"Conference","title":"Investigation of Machine Learning Models for Human Activity Recognition: A Comparative Study","status":null,"quartile":null},{"faculty":"Jigar Kumar Shah","year":2023,"category":"Journal","title":"The First Three Decades of Foreign Direct Investment (FDI) in India: Temporal Variation, Sectoral Trends, and Time-Series Analysis","status":null,"quartile":null},{"faculty":"Jigar Kumar Shah","year":2024,"category":"Conference","title":"A Novel Algorithmic Trading Strategy for Stocks using Technical Indicators, ARIMA and LSTM Models","status":null,"quartile":null},{"faculty":"Jigar Kumar Shah","year":2025,"category":"Conference","title":"Automated Equity Portfolio Management using Techno-Funda Analysis for Sustainable Trading and Investment","status":null,"quartile":null},{"faculty":"Jigar Kumar Shah","year":2025,"category":"Conference","title":"Hybrid Approaches for Improving Stock Price Forecasting using Co-integration of LSTM Network and RLS Algorithm","status":null,"quartile":null},{"faculty":"Jigar Kumar Shah","year":2025,"category":"Conference","title":"Exploring Human Activity Recognition: A Dual Perspective on Sensor and Vision-Based Techniques","status":null,"quartile":null},{"faculty":"Mahesh Kumar","year":2024,"category":"Journal","title":"Structural analysis of paper substrate for flexible microfluidics device application","status":null,"quartile":null},{"faculty":"Mahesh Kumar","year":2024,"category":"Journal","title":"Optimization of Newtonian fluid pressure in microcantilever integrated flexible microfluidic channel for healthcare application","status":null,"quartile":null},{"faculty":"Pradip Barik","year":2022,"category":"Conference","title":"SVM-D: Efficient SHVC Video Multicast through D2D Offloading over 5G Cellular Networks","status":"Published","quartile":"Q1"},{"faculty":"Pradip Barik","year":2022,"category":"Conference","title":"CoRAL: Coordinated Resource Allocation for Intercell D2D Communication in Cellular Networks","status":"Published","quartile":"Q1"},{"faculty":"Pradip Barik","year":2022,"category":"Conference","title":"UAV-Assisted Surveillance Using Machine Learning","status":"Published","quartile":"Q3"},{"faculty":"Pradip Barik","year":2022,"category":"Journal","title":"Cloud-based framework for performing digital forensic investigations","status":"Published","quartile":"Q2"},{"faculty":"Pradip Barik","year":2023,"category":"Journal","title":"D2D-assisted user-centric adaptive video transmission in next generation cellular networks","status":"Published","quartile":"Q1"},{"faculty":"Pradip Barik","year":2023,"category":"Book Chapter","title":"Social aspects of D2D communications in IoT for 5G and beyond cellular networks","status":"Published","quartile":"Q3"},{"faculty":"Pradip Barik","year":2023,"category":"Conference","title":"RealD3: A Real-time Driver Drowsiness Detection Scheme Using Machine Learning","status":"Published","quartile":"Q1"},{"faculty":"Pradip Barik","year":2023,"category":"Conference","title":"Density-Based Automatic Traffic Control Using Machine Learning","status":"Published","quartile":"Q4"},{"faculty":"Pradip Barik","year":2023,"category":"Conference","title":"A Survey on W-Band Systems for Suspicious Object Detection Using Artificial Intelligence","status":"Published","quartile":"Q4"},{"faculty":"Pradip Barik","year":2024,"category":"Conference","title":"Optimized 5G Resource Allocation for Metaverse Applications","status":"Published","quartile":"Q3"},{"faculty":"Pradip Barik","year":2024,"category":"Journal","title":"DOCA: a UAV-assisted multi-hop D2D resource allocation scheme for 5G and beyond using machine learning","status":"Published","quartile":"Q1"},{"faculty":"Pradip Barik","year":2024,"category":"Conference","title":"Forest Fire Prediction Using Machine Learning","status":"Published","quartile":"Q3"},{"faculty":"Pradip Barik","year":2024,"category":"Conference","title":"Efficient Deepfake Detection Using AI","status":"Published","quartile":"Q3"},{"faculty":"Pradip Barik","year":2024,"category":"Conference","title":"UAV Networks Surveillance Utilizing an Efficient Load-aware Multipath Routing Protocol","status":"Published","quartile":"Q2"},{"faculty":"Pradip Barik","year":2025,"category":"Conference","title":"ADBS: Automatic Dynamic Braking System for Semi-autonomous Vehicles","status":"Published","quartile":"Q1"},{"faculty":"Pradip Barik","year":2025,"category":"Conference","title":"Real-time Collision Detection and Traffic Congestion Control for Vehicular Networks","status":"Published","quartile":"Q1"},{"faculty":"Pradip Barik","year":2025,"category":"Conference","title":"AutoCAS: An Automated Classroom Attendance System using Machine Learning","status":"Published","quartile":"Q1"},{"faculty":"Pradip Barik","year":2025,"category":"Conference","title":"DLDR: An Efficient Density and Load-aware Data Routing Protocol for Vehicular Networks","status":"Published","quartile":"Q4"},{"faculty":"Pradip Barik","year":2025,"category":"Conference","title":"StairGuide: A Staircase Detection and Guidance System for Visually Impaired People using ML","status":"Published","quartile":"Q4"},{"faculty":"Pradip Barik","year":2025,"category":"Conference","title":"LeafDoc: An Efficient Real-Time Plant Leaf Disease Detection Technique Using Artificial Intelligence","status":"Published","quartile":"Q3"},{"faculty":"Prashant Dwivedi","year":2025,"category":"Book Chapter","title":"Modulation and Diversity in Cooperative VLC: Trade-offs and Optimizations for System Design","status":"Published","quartile":null},{"faculty":"Prashant Dwivedi","year":2025,"category":"Journal","title":"Performance Analysis of Cooperative VLC With L-PPM Modulation and Diversity Combining Strategies Under Perfect and Imperfect CSI for IoT Devices","status":"Published","quartile":"Q1"},{"faculty":"Prashant Dwivedi","year":2025,"category":"Journal","title":"P-NU-NOMA VLC Systems: Performance Under Imperfect SIC and CSI","status":"Published","quartile":"Q3"},{"faculty":"Prashant Dwivedi","year":2025,"category":"Conference","title":"Enhancing Visible Light Communication: SIMO-VLC with Zero-Forcing Receiver and Equal Gain Diversity","status":"Published","quartile":null},{"faculty":"Prashant Dwivedi","year":2025,"category":"Conference","title":"Advancing Communication for the Hearing Impaired: Real-Time Sign Language Recognition and Translation","status":"Published","quartile":null},{"faculty":"Prashant Dwivedi","year":2025,"category":"Conference","title":"ML-Driven Real-Time Emotion and Stress Level Monitoring","status":"Published","quartile":null},{"faculty":"Prashant Dwivedi","year":2024,"category":"Conference","title":"Leveraging U-Net for Efficient Blood Cell Segmentation and Classification","status":"Published","quartile":null},{"faculty":"Prashant Dwivedi","year":2024,"category":"Journal","title":"BEP analysis of L-PPM modulated cooperative VLC system with perfect and imperfect CSI","status":"Published","quartile":"Q2"},{"faculty":"Prashant Dwivedi","year":2024,"category":"Journal","title":"On the Performance of OOK/L-PPM Modulated NOMA Cooperative VLC System With Diversity Combining Techniques Under Imperfect CSI Scenario","status":"Published","quartile":"Q1"},{"faculty":"Prashant Dwivedi","year":2023,"category":"Conference","title":"Enhancing Performance of Image Data Transmission Over Cooperative VLC Network","status":"Published","quartile":null},{"faculty":"Prashant Dwivedi","year":2023,"category":"Conference","title":"Enhancing Performance through Diversity Schemes in Cooperative VLC Systems with OOK Modulation","status":"Published","quartile":null},{"faculty":"Prashant Dwivedi","year":2023,"category":"Journal","title":"NOMA cooperative VLC systems: design and performance analysis with OOK and L-PPM modulation","status":"Published","quartile":"Q2"},{"faculty":"Prashant Dwivedi","year":2023,"category":"Conference","title":"A Survey on Visible Light Communication for 6G: Architecture, Application and Challenges","status":"Published","quartile":null},{"faculty":"Prashant Dwivedi","year":2023,"category":"Journal","title":"Cooperative VLC system using OOK modulation with imperfect CSI","status":"Published","quartile":"Q3"},{"faculty":"Prashant Dwivedi","year":2019,"category":"Conference","title":"Efficient Dynamic Double Threshold Energy Detection of Cooperative Spectrum Sensing in Cognitive Radio","status":"Published","quartile":null},{"faculty":"Prashant Dwivedi","year":2017,"category":"Conference","title":"Comparative study of DWT, DCT, BTC and SVD techniques for image compression","status":"Published","quartile":null},{"faculty":"Prashant Dwivedi","year":2017,"category":"Conference","title":"Software defined radio based receivers using RTL \u2014 SDR: A review","status":"Published","quartile":null},{"faculty":"Prashant Dwivedi","year":2017,"category":"Conference","title":"Performance comparison of various filters for removing different image noises","status":"Published","quartile":null},{"faculty":"Prashant Dwivedi","year":2017,"category":"Conference","title":"Comparative study of AES, RSA, genetic, affine transform with XOR operation, and watermarking for image encryption","status":"Published","quartile":null},{"faculty":"Prashant Dwivedi","year":2017,"category":"Conference","title":"Comparative study of MSVD, PCA, DCT, DTCWT, SWT and Laplacian Pyramid based image fusion","status":"Published","quartile":null},{"faculty":"Prashant Dwivedi","year":2017,"category":"Conference","title":"A survey on key frame extraction methods of a MPEG video","status":"Published","quartile":null},{"faculty":"Prashant Dwivedi","year":2017,"category":"Conference","title":"Performance analysis and optimization schemes for cooperative spectrum sensing and information fusion for cognitive radio : A survey","status":"Published","quartile":null},{"faculty":"Prashant Dwivedi","year":2017,"category":"Conference","title":"Review and application of different contrast enhancement technique on various images","status":"Published","quartile":null},{"faculty":"Prashant Dwivedi","year":2017,"category":"Journal","title":"Hybrid model for Image Encryption and Decryption using RSA, AES, and Affine with XOR Operation","status":"Published","quartile":null},{"faculty":"Prashant Dwivedi","year":2017,"category":"Journal","title":"Image Deblurring and Enhancement Using Wiener Filter and Fuzzy Logic to Extract the License Plate of blurred and Noisy Vehicle Image","status":"Published","quartile":null},{"faculty":"Prashant Dwivedi","year":2017,"category":"Journal","title":"Performance Comparison of Various Filters for Removing Poisson Noise, Exponential Noise, Multiplicative Noise and Erlang Noise","status":"Published","quartile":null},{"faculty":"Prashant Dwivedi","year":2017,"category":"Journal","title":"A review on image enhancement techniques","status":"Published","quartile":null},{"faculty":"Prashant Dwivedi","year":2017,"category":"Journal","title":"Performance assessment of several filters for removing salt and pepper noise, Gaussian noise, Rayleigh noise and uniform noise","status":"Published","quartile":null},{"faculty":"Rashmi Bhattad","year":2025,"category":"Journal","title":"Land Cover Change Detection for Remote Sensning Images","status":"Submitted","quartile":"Q2"},{"faculty":"Rashmi Bhattad","year":2025,"category":"Conference","title":"\u201cConditional gan-based semantic change detection in satellite\nimagery,\"","status":"Accepted","quartile":null},{"faculty":"Rashmi Bhattad","year":2025,"category":"Conference","title":"A comparative study of u-net architectures for change detection\nin satellite images,","status":"Published","quartile":null},{"faculty":"Rashmi Bhattad","year":2025,"category":"Conference","title":"Siamese networks for change detection in remote sensing: A comprehensive review","status":"Published","quartile":null},{"faculty":"Rashmi Bhattad","year":2024,"category":"Conference","title":"Implications of batch normalization and dropout on land cover categories in remote sensing","status":"Published","quartile":null},{"faculty":"Santosh Sattapathy","year":2022,"category":"Conference","title":"Automated Sleep Staging Classification System Based on CNN Using Polysomnography Signals","status":"Published","quartile":null},{"faculty":"Santosh Sattapathy","year":2022,"category":"Book Chapter","title":"Automated Classification of Sleep Stages Using Single-Channel EEG Signal: A Machine Learning-Based Method","status":"Published","quartile":null},{"faculty":"Santosh Sattapathy","year":2022,"category":"Conference","title":"An Automated Car Price Prediction System Using Effective Machine Learning Techniques","status":"Published","quartile":null},{"faculty":"Santosh Sattapathy","year":2022,"category":"Conference","title":"AutoSleepNet: A Multi-Signal Framework for Automated Sleep Stage Classification","status":"Published","quartile":null},{"faculty":"Santosh Sattapathy","year":2022,"category":"Conference","title":"An Effective EEG Signal-Based Sleep Staging System using Machine Learning Techniques","status":"Published","quartile":null},{"faculty":"Santosh Sattapathy","year":2022,"category":"Conference","title":"On Stochastic Modeling of Robustness Parameter for Resilience Communications in Vehicle Platoons","status":"Published","quartile":null},{"faculty":"Santosh Sattapathy","year":2022,"category":"Conference","title":"An Automated System for Sleep Staging using EEG Brain Signals Based on ML Approach","status":"Published","quartile":null},{"faculty":"Santosh Sattapathy","year":2023,"category":"Book Chapter","title":"Automatic Breast Cancer Detection with Mammography Using Deep Learning Algorithm","status":"Published","quartile":null},{"faculty":"Santosh Sattapathy","year":2023,"category":"Conference","title":"Automated Drowsiness Detection for Driver Safety: A Deep Learning-based Approach","status":"Published","quartile":null},{"faculty":"Santosh Sattapathy","year":2022,"category":"Conference","title":"IoT-based Database Concept Model for Effective Site Management System","status":"Published","quartile":null},{"faculty":"Santosh Sattapathy","year":2022,"category":"Conference","title":"C2R: Coverage & Connectivity WSN Hole Recognition and Repair","status":"Published","quartile":null},{"faculty":"Santosh Sattapathy","year":2023,"category":"Conference","title":"Machine Learning Approach for Stroke Disease Predictions","status":"Published","quartile":null},{"faculty":"Santosh Sattapathy","year":2023,"category":"Conference","title":"Automated Drowsiness Detection for Driver Safety","status":"Published","quartile":null},{"faculty":"Santosh Sattapathy","year":2023,"category":"Conference","title":"Detection of Schizophrenia Based on EEG Using Vision Transformer Techniques","status":"Published","quartile":null},{"faculty":"Santosh Sattapathy","year":2023,"category":"Conference","title":"Cross-Platform Application for Optimized 3D Bin Packing Algorithm","status":"Published","quartile":null},{"faculty":"Santosh Sattapathy","year":2023,"category":"Conference","title":"Review of ML Techniques in Sleep Staging using Physiological Signals","status":"Published","quartile":null},{"faculty":"Santosh Sattapathy","year":2023,"category":"Conference","title":"ML-Based Models for Intelligent Automated Sleep Staging","status":"Published","quartile":null},{"faculty":"Santosh Sattapathy","year":2023,"category":"Conference","title":"Automated Sleep Staging Classification System using EEG Signals","status":"Published","quartile":null},{"faculty":"Santosh Sattapathy","year":2023,"category":"Conference","title":"Modeling Reliability for Vehicle Platoon Communications","status":"Published","quartile":null},{"faculty":"Santosh Sattapathy","year":2023,"category":"Conference","title":"Forecasting Solar Power Generation in Solar Trees using ML","status":"Published","quartile":null},{"faculty":"Santosh Sattapathy","year":2023,"category":"Conference","title":"Classification of Motor Imagery EEG Signals Using Deep Learning","status":"Published","quartile":null},{"faculty":"Santosh Sattapathy","year":2023,"category":"Conference","title":"Deep CNN for Multi-class Motor Imagery Classification","status":"Published","quartile":null},{"faculty":"Santosh Sattapathy","year":2023,"category":"Conference","title":"Automated Drowsiness Detection System Based on Machine Intelligence","status":"Published","quartile":null},{"faculty":"Santosh Sattapathy","year":2024,"category":"Conference","title":"Comparative Study for Early Detection of Sleep Disorder using ML/DL","status":"Published","quartile":null},{"faculty":"Santosh Sattapathy","year":2023,"category":"Conference","title":"Detection of Schizophrenia Based on EEG Using ViT","status":"Published","quartile":null},{"faculty":"Santosh Sattapathy","year":2025,"category":"Conference","title":"Automated Sleep Staging System with EEG using ML","status":"Published","quartile":null},{"faculty":"Santosh Sattapathy","year":2025,"category":"Book Chapter","title":"Automated Early Lung Cancer Detection Using Convolution Neural","status":"Published","quartile":null},{"faculty":"Santosh Sattapathy","year":2025,"category":"Conference","title":"Automatic Sleep Staging using 1D-CNN from EEG Signals","status":"Published","quartile":null},{"faculty":"Vivek Pandit","year":2025,"category":"Conference","title":"A Wide-Band Directional Bow-Tie Slot Antenna with Overlapped Slots Using AMC Tapered Geometry for Improved Performance","status":"Published","quartile":null},{"faculty":"Vivek Pandit","year":2025,"category":"Conference","title":"A Wide-Band Directional Bow-Tie Slot Antenna with Overlapped Slots Using AMC Tapered Geometry for Improved Performance","status":"Published","quartile":null},{"faculty":"Vivek Pandit","year":2025,"category":"Conference","title":"A CPW-Fed Dual-Band Bow-Tie Slot Antenna with Integrated SRRs for Wireless Communication","status":"Published","quartile":null},{"faculty":"Vivek Pandit","year":2024,"category":"Conference","title":"Two-Port Elliptical Shaped Monopole MIMO Antenna Array with High Isolation using DGS Technique","status":"Published","quartile":null},{"faculty":"Vivek Pandit","year":2024,"category":"Conference","title":"A CPW-Fed Triple band Slot Antenna with symmetrical Stubs for WLAN/WiMAX Applications","status":"Published","quartile":null},{"faculty":"Vivek Pandit","year":2024,"category":"Conference","title":"Isolation enhancement in fractral inspired MIMO antenna using DGS for 5G application","status":"Published","quartile":null},{"faculty":"Vivek Pandit","year":2024,"category":"Conference","title":"Dual-band E-textile artificial magnetic conductor","status":"Published","quartile":null},{"faculty":"Vivek Pandit","year":2024,"category":"Conference","title":"A Dual-Band Wide-Band Modified CPW-Fed Bow Tie Radial Slot Antenna with Rectangular Stubs","status":"Published","quartile":null},{"faculty":"Vivek Pandit","year":2023,"category":"Conference","title":"A Low-Profile Wide-Band Directional Antenna using A Dual-Layer Tapered Shape Artificial Magnetic Conductor Surface","status":"Published","quartile":null},{"faculty":"Vivek Pandit","year":2023,"category":"Conference","title":"A compact C-shaped Stub Loaded Quad-band monopole antenna for Wireless applications","status":"Published","quartile":null},{"faculty":"Vivek Pandit","year":2023,"category":"Conference","title":"A Compact Polarization Insensitive Triple-band Artificial Magnetic Conductor using Complementary Structures","status":"Published","quartile":null},{"faculty":"Shivangi Mehta","year":2025,"category":"Journal","title":"Feature importance for malware detection in PE datasets: Impact assessment and comparative evaluation through one class classifiers","status":"Submitted","quartile":"Q2"},{"faculty":"Shivangi Mehta","year":2025,"category":"Conference","title":"NO2 Data Infilling for Cloud-Occluded Satellite Imagery Using a Random Forest Approach","status":"Accepted","quartile":null},{"faculty":"Shivangi Mehta","year":2025,"category":"Conference","title":"A Comprehensive Model for Cognitive Stress Detection for College Students","status":"Published","quartile":null},{"faculty":"Shivangi Mehta","year":2025,"category":"Conference","title":"Enhanced Automated Brain Tumour Detection Using Convolutional Neural Networks","status":"Published","quartile":null},{"faculty":"Shivangi Mehta","year":2024,"category":"Conference","title":"Gesture Recognition and Interpretation through Wearable Sensors and Recurrent Neural Networks","status":"Published","quartile":null},{"faculty":"Shivangi Mehta","year":2024,"category":"Conference","title":"Anticipating Threats through Malware Detection Approaches to safeguard Data Privacy and Security: An In-Depth Study","status":"Published","quartile":null},{"faculty":"Aarti Solanki","year":2025,"category":"Conference","title":"Gesture-Driven Laptop Control with AI-Powered Background Noise Analysis","status":"Published","quartile":null},{"faculty":"Ritesh Vyas","year":2025,"category":"Journal","title":"Demonstrable and Anatomy-driven Knuckle Identification via Crease Map Segmentation","status":"Published","quartile":"Q2"},{"faculty":"Ritesh Vyas","year":2024,"category":"Journal","title":"Introduction to Special Issue on Recent trends in Multimedia Forensics","status":"Published","quartile":"Q1"},{"faculty":"Ritesh Vyas","year":2023,"category":"Journal","title":"An Efficient Approach for Recognition of Motor Imagery EEG Signals using the Fourier Decomposition Method","status":"Published","quartile":"Q1"},{"faculty":"Ritesh Vyas","year":2024,"category":"Journal","title":"Deep orientated distance-transform network for geometric-aware centerline detection","status":"Published","quartile":"Q1"},{"faculty":"Ritesh Vyas","year":2024,"category":"Journal","title":"Anisotropic Differential concavity codes for Palmprint Representation","status":"Published","quartile":"Q2"},{"faculty":"Ritesh Vyas","year":2023,"category":"Journal","title":"Palmprint representation through combined differential concavity and infirmity codes","status":"Published","quartile":"Q3"},{"faculty":"Ritesh Vyas","year":2023,"category":"Journal","title":"Recent trends in EEG based Motor Imagery Signal Analysis and Recognition: A comprehensive review","status":"Published","quartile":"Q1"},{"faculty":"Ritesh Vyas","year":2023,"category":"Journal","title":"Holistic Knuckle Recognition through Adept Texture Representation","status":"Published","quartile":"Q3"},{"faculty":"Ritesh Vyas","year":2022,"category":"Journal","title":"Ensemble-based bounding box regression for enhanced knuckle localization","status":"Published","quartile":"Q2"},{"faculty":"Ritesh Vyas","year":2022,"category":"Journal","title":"Enhanced near-infrared periocular recognition through collaborative rendering of hand crafted and deep features","status":"Published","quartile":"Q2"},{"faculty":"Ritesh Vyas","year":2025,"category":"Conference","title":"Harnessing Generative Adversarial Models to Enhance Satellite Imagery Quality","status":"Published","quartile":null},{"faculty":"Ritesh Vyas","year":2024,"category":"Conference","title":"Segmentation of Palmprint Regions from Diversified Hand Videos","status":"Published","quartile":null},{"faculty":"Ritesh Vyas","year":2025,"category":"Conference","title":"Hand Dorsal Vein Segmentation Through Thermal Camera Acquisition","status":"Published","quartile":null},{"faculty":"Ritesh Vyas","year":2025,"category":"Conference","title":"A Collaborative Approach Using Ridge-Valley Minutiae for More Accurate Contactless Fingerprint Matching","status":"Published","quartile":null},{"faculty":"Ritesh Vyas","year":2024,"category":"Conference","title":"Deep Learning Driven Palmprint Recognition Using Smartphone-Based Video Dataset","status":"Published","quartile":null},{"faculty":"Ritesh Vyas","year":2023,"category":"Conference","title":"Detection of Palmprint from Contactless Smartphone-Based Video Hand Dataset","status":"Published","quartile":null},{"faculty":"Ritesh Vyas","year":2023,"category":"Conference","title":"Improved localization of knuckle regions for contactless acquisition","status":"Published","quartile":null},{"faculty":"Nitin Singh Rajput","year":2024,"category":"Conference","title":"Deep Reinforcement Learning Based Intelligent Approach to Channel Allocation for Effective Communications in Vehicle Platoon Systems","status":null,"quartile":null},{"faculty":"Nitin Singh Rajput","year":2024,"category":"Conference","title":"Investigating IEEE 802.11 p Communications for Transmitting Basic Safety Messages in Vehicle Platoons on Expressways","status":null,"quartile":null},{"faculty":"Nitin Singh Rajput","year":2024,"category":"Book Chapter","title":"Deep Learning Tactics for Neuroimaging Genomics Investigations in Alzheimer's Disease","status":null,"quartile":null},{"faculty":"Nitin Singh Rajput","year":2024,"category":"Conference","title":"Assessment of a Novel Single-Channel EEG Method for Automated Recognition of Sleep Phases","status":null,"quartile":null},{"faculty":"Nitin Singh Rajput","year":2024,"category":"Conference","title":"Enhancing EEG-Based Sleep Stage Prediction Using Machine Learning Techniques","status":null,"quartile":null},{"faculty":"Nitin Singh Rajput","year":2024,"category":"Conference","title":"An Explainable Machine Learning Approach for Multi-class Sleep Stage Identification from EEG Signals","status":null,"quartile":null},{"faculty":"Nitin Singh Rajput","year":2023,"category":"Conference","title":"Modeling reliability for vehicle platoon communications: Heading out on expressways","status":null,"quartile":null},{"faculty":"Nitin Singh Rajput","year":2023,"category":"Conference","title":"Deep Convolutional Neural Network for Multi-class Classification of Motor Imagery from EEG Signals","status":null,"quartile":null},{"faculty":"Nitin Singh Rajput","year":2023,"category":"Conference","title":"Recent Trends in EEG-Based Sleep Staging Classification and Analysis: A Comprehensive Review of the Latest Approaches","status":null,"quartile":null},{"faculty":"Nitin Singh Rajput","year":2023,"category":"Conference","title":"Forecasting Solar Power Generation in Solar Trees using Machine Learning Implements","status":null,"quartile":null},{"faculty":"Nitin Singh Rajput","year":2023,"category":"Journal","title":"Evolution of cooperation in vehicular cloud assisted networks for ITS services: A hunt game-based approach","status":null,"quartile":null},{"faculty":"Nitin Singh Rajput","year":2023,"category":"Conference","title":"Comparative Analysis of Machine Learning and Deep Learning Algorithms for Automatic Sleep Staging Using EEG Signals","status":null,"quartile":null},{"faculty":"Nitin Singh Rajput","year":2023,"category":"Conference","title":"Effective automated drowsiness detection system based on machine intelligence techniques","status":null,"quartile":null},{"faculty":"Nitin Singh Rajput","year":2023,"category":"Conference","title":"Addressing Localization and Hole","status":null,"quartile":null}];
+
+const RAW_PATENTS = [{"faculty":"Abhishek Joshi","year":2025,"category":"Product Patent","title":"Aquaflow \u2013 Autonomous Lake and River Cleaning Robot"},{"faculty":"Abhishek Kumar","year":2025,"category":"Copyright","title":"PDEU Conference management APP-Detail Description and Features Overview"},{"faculty":"Arpan Desai","year":2025,"category":"Design Patenr","title":"A method to accelerate cooling in high-power metallic transmission media in the Ka-band. (202521039350)"},{"faculty":"Bablu Singh","year":2026,"category":"Product Patent","title":"Sensor Enabled Smart Hydration Bottle for Measuring Quality of Drinking Water"},{"faculty":"Devlina Adihikari","year":2023,"category":"Process Patent","title":"eLIFE bot: The AI-enabled Chatbot for Mental Health"},{"faculty":"Gaurav Bhargava","year":2026,"category":"Design Patenr","title":"A Low Cost Design Twig: Enhance RF Power Generation"},{"faculty":"Gunjan Thakur","year":2025,"category":"Product Patent","title":"Smart wearable multi-Sensor device for detecting Real-Time Behaviour and Safety Monitoring for ASD patients (filed)"},{"faculty":"Pradip Barik","year":2023,"category":"Product Patent","title":"SHIVAM: A Cattle Monitoring System"},{"faculty":"Rashmi Bhattad","year":2025,"category":"Product Patent","title":"Smart Sensor-based Akhand Diya for Religious Purposes"},{"faculty":"Ritesh Vyas","year":2024,"category":"Process Patent","title":"Next-Gen Palm Vein identification through Semantic Segmentation"}];
+
+// ═══════════════════════════════════════════════════════
+//  STATE & FILTER
+// ═══════════════════════════════════════════════════════
+let filteredPubs = [...RAW_PUBS];
+let pubSortKey = 'year';
+let pubSortDir = -1;
+let facSortKey = 'total';
+let facSortDir = -1;
+let currentTab = 'all';
+let currentPage = 1;
+const PAGE_SIZE = 20;
+
+// Populate faculty filter
+const facSelect = document.getElementById('filterFaculty');
+const uniqueFaculty = [...new Set(RAW_PUBS.map(p => p.faculty))].sort();
+uniqueFaculty.forEach(f => {
+  const opt = document.createElement('option');
+  opt.value = f; opt.textContent = f;
+  facSelect.appendChild(opt);
+});
+
+function applyFilters() {
+  const year = document.getElementById('filterYear').value;
+  const fac = document.getElementById('filterFaculty').value;
+  const type = document.getElementById('filterType').value;
+  const status = document.getElementById('filterStatus').value;
+  const search = document.getElementById('filterSearch').value.toLowerCase();
+
+  filteredPubs = RAW_PUBS.filter(p => {
+    if (year && String(p.year) !== year) return false;
+    if (fac && p.faculty !== fac) return false;
+    if (type && p.category !== type) return false;
+    if (status && p.status !== status) return false;
+    if (currentTab === 'journal' && p.category !== 'Journal') return false;
+    if (currentTab === 'conference' && p.category !== 'Conference') return false;
+    if (currentTab === 'book' && p.category !== 'Book Chapter') return false;
+    if (search) {
+      const haystack = (p.title + ' ' + p.faculty).toLowerCase();
+      if (!haystack.includes(search)) return false;
+    }
+    return true;
+  });
+
+  currentPage = 1;
+  updateKPIs();
+  renderPubTable();
+  updateCharts();
+}
+
+function resetFilters() {
+  document.getElementById('filterYear').value = '';
+  document.getElementById('filterFaculty').value = '';
+  document.getElementById('filterType').value = '';
+  document.getElementById('filterStatus').value = '';
+  document.getElementById('filterSearch').value = '';
+  filteredPubs = [...RAW_PUBS];
+  currentPage = 1;
+  updateKPIs();
+  renderPubTable();
+  updateCharts();
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.tab-btn').forEach((b, i) => {
+    b.classList.toggle('active', ['all','journal','conference','book'][i] === tab);
+  });
+  applyFilters();
+}
+
+// ═══════════════════════════════════════════════════════
+//  KPIs
+// ═══════════════════════════════════════════════════════
+function updateKPIs() {
+  const journals = filteredPubs.filter(p => p.category === 'Journal').length;
+  const conferences = filteredPubs.filter(p => p.category === 'Conference').length;
+  const q1 = filteredPubs.filter(p => p.quartile === 'Q1').length;
+
+  animateCount('kpi-pubs', filteredPubs.length);
+  animateCount('kpi-journals', journals);
+  animateCount('kpi-conferences', conferences);
+  animateCount('kpi-patents', RAW_PATENTS.length);
+  document.getElementById('kpi-q1-count').textContent = q1 + ' papers';
+}
+
+function animateCount(id, target) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const start = parseInt(el.textContent) || 0;
+  const dur = 600;
+  const t0 = performance.now();
+  const tick = (now) => {
+    const p = Math.min(1, (now - t0) / dur);
+    el.textContent = Math.round(start + (target - start) * easeOut(p));
+    if (p < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
+
+// ═══════════════════════════════════════════════════════
+//  TABLE
+// ═══════════════════════════════════════════════════════
+function sortTable(key) {
+  if (pubSortKey === key) pubSortDir *= -1;
+  else { pubSortKey = key; pubSortDir = -1; }
+  renderPubTable();
+}
+
+function renderPubTable() {
+  const sorted = [...filteredPubs].sort((a, b) => {
+    let av = a[pubSortKey] ?? '', bv = b[pubSortKey] ?? '';
+    if (typeof av === 'number') return pubSortDir * (av - bv);
+    return pubSortDir * String(av).localeCompare(String(bv));
+  });
+
+  const total = sorted.length;
+  const start = (currentPage - 1) * PAGE_SIZE;
+  const page = sorted.slice(start, start + PAGE_SIZE);
+
+  // Stat row
+  const journals = filteredPubs.filter(p => p.category === 'Journal').length;
+  const confs = filteredPubs.filter(p => p.category === 'Conference').length;
+  const books = filteredPubs.filter(p => p.category === 'Book Chapter').length;
+  const published = filteredPubs.filter(p => p.status === 'Published').length;
+  document.getElementById('pub-stats-row').innerHTML = `
+    <div class="stat-chip"><span class="stat-chip-label">Journals</span><span class="stat-chip-val">${journals}</span></div>
+    <div class="stat-chip"><span class="stat-chip-label">Conferences</span><span class="stat-chip-val">${confs}</span></div>
+    <div class="stat-chip"><span class="stat-chip-label">Book Chapters</span><span class="stat-chip-val">${books}</span></div>
+    <div class="stat-chip"><span class="stat-chip-label">Published</span><span class="stat-chip-val">${published}</span></div>
+    <div class="stat-chip"><span class="stat-chip-label">Total</span><span class="stat-chip-val">${total}</span></div>
+  `;
+
+  const tbody = document.getElementById('pubTableBody');
+  tbody.innerHTML = page.map((p, i) => `
+    <tr>
+      <td class="rank-cell">${start + i + 1}</td>
+      <td class="faculty-name">${p.faculty}</td>
+      <td style="font-family:'JetBrains Mono',monospace;font-size:0.8rem">${p.year || '—'}</td>
+      <td>${categoryBadge(p.category)}</td>
+      <td style="max-width:340px;font-size:0.78rem;line-height:1.4">${p.title || '—'}</td>
+      <td>${statusBadge(p.status)}</td>
+      <td>${quartileBadge(p.quartile)}</td>
+    </tr>
+  `).join('');
+
+  renderPagination(total);
+}
+
+function categoryBadge(cat) {
+  const cls = cat === 'Journal' ? 'journal' : cat === 'Conference' ? 'conference' : 'book';
+  const label = cat === 'Book Chapter' ? 'Book' : cat;
+  return `<span class="badge badge-${cls}">${label || '—'}</span>`;
+}
+
+function statusBadge(s) {
+  if (!s || s === 'null') return '<span style="color:var(--muted);font-size:0.72rem">—</span>';
+  const cls = s === 'Published' ? 'published' : s === 'Accepted' ? 'accepted' : 'submitted';
+  return `<span class="badge badge-${cls}">${s}</span>`;
+}
+
+function quartileBadge(q) {
+  if (!q || q === 'null' || q === 'None') return '<span style="color:var(--muted);font-size:0.72rem">—</span>';
+  return `<span class="badge badge-${q.toLowerCase()}">${q}</span>`;
+}
+
+function renderPagination(total) {
+  const pages = Math.ceil(total / PAGE_SIZE);
+  const pag = document.getElementById('pubPagination');
+  if (pages <= 1) { pag.innerHTML = ''; return; }
+
+  let html = `<span class="page-info">${(currentPage-1)*PAGE_SIZE+1}–${Math.min(currentPage*PAGE_SIZE,total)} of ${total}</span>`;
+  html += `<button class="page-btn" onclick="goPage(${currentPage-1})" ${currentPage===1?'disabled':''}>‹</button>`;
+  for (let i = 1; i <= pages; i++) {
+    if (i === 1 || i === pages || Math.abs(i - currentPage) <= 1) {
+      html += `<button class="page-btn ${i===currentPage?'active':''}" onclick="goPage(${i})">${i}</button>`;
+    } else if (Math.abs(i - currentPage) === 2) {
+      html += `<span class="page-info">…</span>`;
+    }
+  }
+  html += `<button class="page-btn" onclick="goPage(${currentPage+1})" ${currentPage===pages?'disabled':''}>›</button>`;
+  pag.innerHTML = html;
+}
+
+function goPage(p) {
+  currentPage = p;
+  renderPubTable();
+  document.getElementById('publications').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+// ═══════════════════════════════════════════════════════
+//  FACULTY TABLE
+// ═══════════════════════════════════════════════════════
+function buildFacStats() {
+  const stats = {};
+  RAW_PUBS.forEach(p => {
+    const f = p.faculty;
+    if (!stats[f]) stats[f] = {faculty:f, total:0, journal:0, conference:0, book:0, q1:0, q2:0, patents:0};
+    stats[f].total++;
+    if (p.category === 'Journal') stats[f].journal++;
+    if (p.category === 'Conference') stats[f].conference++;
+    if (p.category === 'Book Chapter') stats[f].book++;
+    if (p.quartile === 'Q1') stats[f].q1++;
+    if (p.quartile === 'Q2') stats[f].q2++;
+  });
+  RAW_PATENTS.forEach(p => {
+    if (stats[p.faculty]) stats[p.faculty].patents++;
+    else stats[p.faculty] = {faculty:p.faculty,total:0,journal:0,conference:0,book:0,q1:0,q2:0,patents:1};
+  });
+  return Object.values(stats);
+}
+
+const FAC_STATS = buildFacStats();
+
+function sortFacTable(key) {
+  if (facSortKey === key) facSortDir *= -1;
+  else { facSortKey = key; facSortDir = -1; }
+  renderFacTable();
+}
+
+function renderFacTable() {
+  const sorted = [...FAC_STATS].sort((a, b) => facSortDir * (b[facSortKey] - a[facSortKey]));
+  const tbody = document.getElementById('facTableBody');
+  tbody.innerHTML = sorted.map((f, i) => `
+    <tr>
+      <td class="rank-cell">${i+1}</td>
+      <td class="faculty-name">${f.faculty}</td>
+      <td><span class="pub-count" style="color:var(--accent)">${f.total}</span></td>
+      <td style="color:#60a5fa;font-weight:600">${f.journal}</td>
+      <td style="color:#a78bfa;font-weight:600">${f.conference}</td>
+      <td style="color:#fcd34d;font-weight:600">${f.book}</td>
+      <td>${f.q1 > 0 ? `<span class="badge badge-q1">${f.q1}</span>` : '—'}</td>
+      <td>${f.patents > 0 ? `<span class="badge badge-q2">${f.patents}</span>` : '—'}</td>
+    </tr>
+  `).join('');
+}
+
+function renderFacSparkbars() {
+  const sorted = [...FAC_STATS].sort((a, b) => b.total - a.total);
+  const max = sorted[0].total;
+  const container = document.getElementById('facSparkbars');
+  container.innerHTML = sorted.map(f => `
+    <div class="sparkbar-row">
+      <span class="sparkbar-label" title="${f.faculty}">${f.faculty}</span>
+      <div class="sparkbar-track"><div class="sparkbar-fill" style="width:${(f.total/max*100).toFixed(1)}%"></div></div>
+      <span class="sparkbar-val">${f.total}</span>
+    </div>
+  `).join('');
+}
+
+// ═══════════════════════════════════════════════════════
+//  PATENTS
+// ═══════════════════════════════════════════════════════
+function renderPatents() {
+  document.getElementById('patent-count-label').textContent = RAW_PATENTS.length;
+  const grid = document.getElementById('patentGrid');
+  grid.innerHTML = RAW_PATENTS.map(p => `
+    <div class="patent-card">
+      <div class="patent-title">${p.title}</div>
+      <div class="patent-meta">
+        <span class="patent-faculty">${p.faculty}</span>
+        <span class="patent-year">${p.year || '—'}</span>
+        ${p.category ? `<span class="badge badge-book" style="font-size:0.6rem">${p.category}</span>` : ''}
+      </div>
+    </div>
+  `).join('');
+
+  // Patent sparkbars
+  const patFac = {};
+  RAW_PATENTS.forEach(p => { patFac[p.faculty] = (patFac[p.faculty] || 0) + 1; });
+  const sorted = Object.entries(patFac).sort((a,b) => b[1]-a[1]);
+  const max = sorted[0][1];
+  document.getElementById('patentFacSpark').innerHTML = sorted.map(([f, n]) => `
+    <div class="sparkbar-row">
+      <span class="sparkbar-label" title="${f}">${f}</span>
+      <div class="sparkbar-track"><div class="sparkbar-fill" style="width:${(n/max*100).toFixed(1)}%;background:linear-gradient(90deg,#f59e0b,#ef4444)"></div></div>
+      <span class="sparkbar-val">${n}</span>
+    </div>
+  `).join('');
+}
+
+// ═══════════════════════════════════════════════════════
+//  CHARTS
+// ═══════════════════════════════════════════════════════
+const CHART_DEFAULTS = {
+  color: '#e2e8f0',
+  plugins: {
+    legend: { labels: { color: '#94a3b8', font: { family: 'Sora', size: 11 }, boxWidth: 12 } },
+    tooltip: {
+      backgroundColor: '#1a2235',
+      borderColor: '#1e2d47',
+      borderWidth: 1,
+      titleColor: '#e2e8f0',
+      bodyColor: '#94a3b8',
+      titleFont: { family: 'Sora', size: 12, weight: '600' },
+      bodyFont: { family: 'Sora', size: 11 },
+      padding: 10,
+      cornerRadius: 8
+    }
+  },
+  scales: {
+    x: {
+      ticks: { color: '#64748b', font: { family: 'Sora', size: 10 } },
+      grid: { color: 'rgba(30,45,71,0.6)' },
+      border: { color: '#1e2d47' }
+    },
+    y: {
+      ticks: { color: '#64748b', font: { family: 'Sora', size: 10 } },
+      grid: { color: 'rgba(30,45,71,0.6)' },
+      border: { color: '#1e2d47' }
+    }
+  }
+};
+
+let charts = {};
+
+function makeChart(id, config) {
+  if (charts[id]) charts[id].destroy();
+  const ctx = document.getElementById(id);
+  if (!ctx) return;
+  charts[id] = new Chart(ctx, config);
+  return charts[id];
+}
+
+function updateCharts() {
+  const data = filteredPubs;
+
+  // Year trend
+  const yearMap = {};
+  data.forEach(p => {
+    if (!p.year || p.year < 2017) return;
+    if (!yearMap[p.year]) yearMap[p.year] = {total:0,journal:0,conference:0,book:0};
+    yearMap[p.year].total++;
+    if (p.category === 'Journal') yearMap[p.year].journal++;
+    if (p.category === 'Conference') yearMap[p.year].conference++;
+    if (p.category === 'Book Chapter') yearMap[p.year].book++;
+  });
+  const years = Object.keys(yearMap).sort();
+  makeChart('chartYearTrend', {
+    type: 'bar',
+    data: {
+      labels: years,
+      datasets: [
+        { label: 'Journal', data: years.map(y => yearMap[y].journal), backgroundColor: 'rgba(59,130,246,0.75)', borderRadius: 4, stack: 's' },
+        { label: 'Conference', data: years.map(y => yearMap[y].conference), backgroundColor: 'rgba(139,92,246,0.75)', borderRadius: 4, stack: 's' },
+        { label: 'Book Chapter', data: years.map(y => yearMap[y].book), backgroundColor: 'rgba(245,158,11,0.75)', borderRadius: 4, stack: 's' },
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: CHART_DEFAULTS.plugins,
+      scales: { ...CHART_DEFAULTS.scales, x: {...CHART_DEFAULTS.scales.x}, y: {...CHART_DEFAULTS.scales.y, stacked: true, beginAtZero: true } },
+      animation: { duration: 600 }
+    }
+  });
+
+  // Type pie
+  const journal = data.filter(p => p.category === 'Journal').length;
+  const conf = data.filter(p => p.category === 'Conference').length;
+  const book = data.filter(p => p.category === 'Book Chapter').length;
+  makeChart('chartTypePie', {
+    type: 'doughnut',
+    data: {
+      labels: ['Journal', 'Conference', 'Book Chapter'],
+      datasets: [{ data: [journal, conf, book], backgroundColor: ['rgba(59,130,246,0.85)','rgba(139,92,246,0.85)','rgba(245,158,11,0.85)'], borderWidth: 0, hoverOffset: 8 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, cutout: '62%',
+      plugins: { ...CHART_DEFAULTS.plugins, legend: { position: 'bottom', labels: { color:'#94a3b8', font:{family:'Sora',size:11}, boxWidth:12, padding:14 } } },
+      animation: { animateRotate: true, duration: 700 }
+    }
+  });
+
+  // Status donut
+  const published = data.filter(p => p.status === 'Published').length;
+  const accepted = data.filter(p => p.status === 'Accepted').length;
+  const submitted = data.filter(p => p.status === 'Submitted').length;
+  const other = data.length - published - accepted - submitted;
+  makeChart('chartStatusDonut', {
+    type: 'doughnut',
+    data: {
+      labels: ['Published','Accepted','Submitted','Other'],
+      datasets: [{ data: [published,accepted,submitted,other], backgroundColor: ['rgba(16,185,129,0.85)','rgba(6,182,212,0.85)','rgba(100,116,139,0.7)','rgba(30,45,71,0.6)'], borderWidth: 0, hoverOffset: 8 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, cutout: '62%',
+      plugins: { ...CHART_DEFAULTS.plugins, legend: { position: 'bottom', labels: { color:'#94a3b8', font:{family:'Sora',size:11}, boxWidth:12, padding:14 } } },
+      animation: { animateRotate: true, duration: 700 }
+    }
+  });
+
+  // Faculty bar (top 12)
+  const facCount = {};
+  data.forEach(p => { facCount[p.faculty] = (facCount[p.faculty]||0) + 1; });
+  const top12 = Object.entries(facCount).sort((a,b)=>b[1]-a[1]).slice(0,12);
+  makeChart('chartFacBar', {
+    type: 'bar',
+    data: {
+      labels: top12.map(([f]) => f.split(' ')[0] + ' ' + (f.split(' ')[1]||'')),
+      datasets: [{ label: 'Publications', data: top12.map(([,n]) => n), backgroundColor: top12.map((_,i) => `hsl(${215+i*8},70%,${55+i*1}%)`), borderRadius: 5, borderSkipped: false }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true, maintainAspectRatio: false,
+      plugins: { ...CHART_DEFAULTS.plugins, legend: { display: false } },
+      scales: {
+        x: { ...CHART_DEFAULTS.scales.x, beginAtZero: true },
+        y: { ...CHART_DEFAULTS.scales.y, ticks: { color:'#94a3b8', font:{family:'Sora',size:10} } }
+      },
+      animation: { duration: 700 }
+    }
+  });
+
+  // Quartile
+  const qCounts = { Q1: 0, Q2: 0, Q3: 0, Q4: 0 };
+  data.forEach(p => { if (qCounts[p.quartile] !== undefined) qCounts[p.quartile]++; });
+  makeChart('chartQuartile', {
+    type: 'doughnut',
+    data: {
+      labels: ['Q1','Q2','Q3','Q4'],
+      datasets: [{ data: Object.values(qCounts), backgroundColor: ['rgba(16,185,129,0.85)','rgba(59,130,246,0.85)','rgba(245,158,11,0.75)','rgba(239,68,68,0.75)'], borderWidth: 0, hoverOffset: 8 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, cutout: '58%',
+      plugins: { ...CHART_DEFAULTS.plugins, legend: { position: 'bottom', labels: { color:'#94a3b8', font:{family:'Sora',size:11}, boxWidth:12, padding:10 } } },
+      animation: { duration: 700 }
+    }
+  });
+
+  // Quartile details
+  const total_q = Object.values(qCounts).reduce((a,b)=>a+b,0);
+  document.getElementById('quartileDetails').innerHTML = ['Q1','Q2','Q3','Q4'].map(q => `
+    <div class="sparkbar-row">
+      <span class="sparkbar-label" style="width:30px">${q}</span>
+      <div class="sparkbar-track"><div class="sparkbar-fill" style="width:${total_q?((qCounts[q]/total_q)*100).toFixed(1):0}%;background:${q==='Q1'?'#10b981':q==='Q2'?'#3b82f6':q==='Q3'?'#f59e0b':'#ef4444'}"></div></div>
+      <span class="sparkbar-val">${qCounts[q]}</span>
+    </div>
+  `).join('');
+
+  // Faculty × Year heatmap-style bar (top 8)
+  const top8 = Object.entries(facCount).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([f])=>f);
+  const yearsAll = [...new Set(RAW_PUBS.map(p=>p.year).filter(y=>y&&y>=2022))].sort();
+  const palette = ['#3b82f6','#8b5cf6','#06b6d4','#10b981','#f59e0b','#ef4444','#ec4899','#14b8a6'];
+  makeChart('chartFacYear', {
+    type: 'bar',
+    data: {
+      labels: yearsAll,
+      datasets: top8.map((f, i) => ({
+        label: f.split(' ')[0],
+        data: yearsAll.map(y => RAW_PUBS.filter(p => p.faculty===f && p.year===y).length),
+        backgroundColor: palette[i] + 'cc',
+        borderRadius: 3,
+        stack: 's'
+      }))
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { ...CHART_DEFAULTS.plugins },
+      scales: { ...CHART_DEFAULTS.scales, y: {...CHART_DEFAULTS.scales.y, stacked: true, beginAtZero: true} },
+      animation: { duration: 700 }
+    }
+  });
+
+  // Patent category chart
+  const patCats = {};
+  RAW_PATENTS.forEach(p => {
+    const c = p.category || 'Other';
+    patCats[c] = (patCats[c]||0) + 1;
+  });
+  makeChart('chartPatentCat', {
+    type: 'doughnut',
+    data: {
+      labels: Object.keys(patCats),
+      datasets: [{ data: Object.values(patCats), backgroundColor: ['rgba(245,158,11,0.85)','rgba(239,68,68,0.8)','rgba(59,130,246,0.85)','rgba(16,185,129,0.85)'], borderWidth: 0, hoverOffset: 10 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, cutout: '55%',
+      plugins: { ...CHART_DEFAULTS.plugins, legend: { position: 'bottom', labels: { color:'#94a3b8', font:{family:'Sora',size:11}, boxWidth:12, padding:12 } } },
+      animation: { duration: 700 }
+    }
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+//  SCROLL NAV
+// ═══════════════════════════════════════════════════════
+function scrollToSection(id) {
+  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+// ═══════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  updateKPIs();
+  renderPubTable();
+  renderFacTable();
+  renderFacSparkbars();
+  renderPatents();
+  updateCharts();
+});
+</script>
+</body>
+</html>
